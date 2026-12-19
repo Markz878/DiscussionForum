@@ -48,6 +48,7 @@ jobs:
         run: |
             dotnet tool install --global dotnet-ef
             cd DiscussionForum.Core
+            dotnet restore
             dotnet ef migrations bundle --self-contained --verbose
             ./efbundle --connection "${{ secrets.SQL_CONNECTIONSTRING }}" --verbose
 
