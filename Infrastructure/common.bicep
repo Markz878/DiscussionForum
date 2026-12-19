@@ -6,6 +6,7 @@ var containerRegistryName = 'acr${solutionName}'
 var loganalyticsName = 'log-${solutionName}'
 var appinsightsName = 'ai-${solutionName}'
 var vnetName = 'vnet-${solutionName}'
+var containerAppsSubnetName = 'container-apps'
 var containerAppEnvironmentName = 'cae-${solutionName}'
 var storageName = 'st${solutionName}'
 var sqlServerName = 'sql-${solutionName}'
@@ -76,13 +77,32 @@ resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
           addressPrefix: '10.0.0.0/23'
         }
       }
+      {
+        name: containerAppsSubnetName
+        properties: {
+          addressPrefix: '10.0.2.0/23'
+          delegations: [
+            {
+              name: 'container-apps'
+              properties: {
+                serviceName: 'Microsoft.App/environments'
+              }
+            }
+          ]
+        }
+      }
     ]
   }
 }
 
-resource subnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
+resource privateEndpointsSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
   parent: vnet
   name: 'default'
+}
+
+resource containerAppsSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
+  parent: vnet
+  name: containerAppsSubnetName
 }
 
 resource containerappEnvironment 'Microsoft.App/managedEnvironments@2023-05-01' = {
@@ -91,8 +111,14 @@ resource containerappEnvironment 'Microsoft.App/managedEnvironments@2023-05-01' 
   properties: {
     vnetConfiguration: {
       internal: false
-      infrastructureSubnetId: subnet.id
+      infrastructureSubnetId: containerAppsSubnet.id
     }
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
     infrastructureResourceGroup: '${resourceGroup().name }-managed'
     zoneRedundant: false
     appLogsConfiguration: {
@@ -169,7 +195,7 @@ resource stPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
   location: location
   properties: {
     subnet: {
-      id: subnet.id
+      id: privateEndpointsSubnet.id
     }
     customNetworkInterfaceName: '${stPrivateEndpointName}-nic'
     privateLinkServiceConnections: [
@@ -261,7 +287,7 @@ resource sqlPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
   location: location
   properties: {
     subnet: {
-      id: subnet.id
+      id: privateEndpointsSubnet.id
     }
     customNetworkInterfaceName: '${sqlPrivateEndpointName}-nic'
     privateLinkServiceConnections: [
