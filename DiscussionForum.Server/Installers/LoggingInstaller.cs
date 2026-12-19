@@ -24,10 +24,13 @@ public class LoggingInstaller : IInstaller
                 x.TimestampFormat = "dd/MM/yy HH:mm:ss ";
                 x.SingleLine = builder.Environment.IsProduction();
             });
-            builder.Services.AddApplicationInsightsTelemetry(x => x.EnableDependencyTrackingTelemetryModule = false);
-            builder.Logging.AddApplicationInsights();
-            builder.Services.AddApplicationInsightsTelemetryProcessor<IgnoreRequestPathsTelemetryProcessor>();
-            builder.Services.Configure<TelemetryConfiguration>(c => c.SetAzureTokenCredential(new ManagedIdentityCredential(builder.Configuration["ManagedIdentityId"])));
+            if (builder.Environment.IsProduction())
+            {
+                builder.Services.AddApplicationInsightsTelemetry(x => x.EnableDependencyTrackingTelemetryModule = false);
+                builder.Logging.AddApplicationInsights();
+                builder.Services.AddApplicationInsightsTelemetryProcessor<IgnoreRequestPathsTelemetryProcessor>();
+                builder.Services.Configure<TelemetryConfiguration>(c => c.SetAzureTokenCredential(new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(builder.Configuration["ManagedIdentityId"]))));
+            }
         }
     }
 }

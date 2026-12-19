@@ -16,7 +16,15 @@ public sealed partial class Modal
     {
         if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Common/Modal.razor.js");
+            try
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Common/Modal.razor.js");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
         }
     }
 
@@ -24,7 +32,15 @@ public sealed partial class Modal
     {
         if (module is not null)
         {
-            await module.InvokeVoidAsync("showModal", modal);
+            try
+            {
+                await module.InvokeVoidAsync("showModal", modal);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
         }
     }
 }

@@ -32,7 +32,7 @@ public static class ServiceRegistrations
         }
         else
         {
-            ManagedIdentityCredential credential = new(configuration["ManagedIdentityId"]);
+            ManagedIdentityCredential credential = new(ManagedIdentityId.FromUserAssignedClientId(configuration["ManagedIdentityId"] ?? throw new ArgumentNullException("ManagedIdentityId configuration value")));
             services.AddSingleton(new BlobServiceClient(new Uri(configuration["FileStorageSettings:StorageUri"] ?? throw new ArgumentNullException("StorageUri configuration value")), credential));
         }
         services.AddDataProtection().PersistKeysToDbContext<AppDbContext>();

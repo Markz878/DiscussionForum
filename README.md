@@ -2,7 +2,7 @@
 
 ## Description
 
-A showcase project for Blazor in .NET 8, utilizing static server side rendering with interactive WASM components and realtime updates with SignalR.
+A showcase project for Blazor in .NET 11, utilizing static server side rendering with interactive WASM components and realtime updates with SignalR. Building locally requires the .NET 11 SDK.
 
 Users can search and create topics, and when browsing a topic, new messages and upvotes are shown in real time using SignalR.
 
