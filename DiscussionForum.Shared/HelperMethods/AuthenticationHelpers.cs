@@ -12,7 +12,7 @@ public static class AuthenticationHelpers
         string? userId = user.FindFirst(ClaimConstants.IdClaimName)?.Value;
         if (string.IsNullOrEmpty(userId))
         {
-            throw new ForbiddenException();
+            return Guid.Empty;
         }
         return Guid.Parse(userId);
     }
@@ -28,7 +28,7 @@ public static class AuthenticationHelpers
         string? userRole = user.FindFirst(ClaimConstants.RoleClaimName)?.Value;
         if (string.IsNullOrEmpty(userRole))
         {
-            throw new ForbiddenException();
+            return Role.User;
         }
         return Enum.Parse<Role>(userRole);
     }
@@ -38,7 +38,7 @@ public static class AuthenticationHelpers
         string? userName = user?.FindFirst(ClaimConstants.UserNameClaimName)?.Value;
         if (string.IsNullOrEmpty(userName))
         {
-            throw new ForbiddenException();
+            return string.Empty;
         }
         return userName;
     }
@@ -48,7 +48,7 @@ public static class AuthenticationHelpers
         string? email = user?.FindFirst(ClaimConstants.EmailNameClaimName)?.Value;
         if (string.IsNullOrEmpty(email))
         {
-            throw new ForbiddenException();
+            return string.Empty;
         }
         return email;
     }
